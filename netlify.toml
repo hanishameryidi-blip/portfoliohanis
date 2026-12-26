@@ -1,0 +1,9 @@
+[build]
+  # Projek statik tanpa proses build
+  publish = "."
+
+[[redirects]]
+  # Halakan semua laluan ke index.html
+  from = "/*"
+  to = "/index.html"
+  status = 200

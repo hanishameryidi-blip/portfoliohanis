@@ -1,0 +1,2181 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>MY TEACHER PORTFOLIO: A JOURNEY OF LEARNING & GROWTH</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Press Start 2P untuk tajuk retro & Plus Jakarta Sans untuk kandungan akademik yang jelas -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+    <!-- Tone.js untuk kesan bunyi retro tanpa pautan luar -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    
+    <style>
+        :root {
+            --pixel-border: 4px;
+        }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+            background-color: #38bdf8;
+        }
+        .font-pixel {
+            font-family: 'Press Start 2P', cursive;
+            line-height: 1.5;
+        }
+        /* Gaya Butang Retro Pixel */
+        .retro-btn {
+            position: relative;
+            border: 3px solid #1e293b;
+            box-shadow: 0 5px 0 #1e293b, inset 0 3px 0 rgba(255,255,255,0.4);
+            transition: transform 0.08s ease, box-shadow 0.08s ease;
+        }
+        .retro-btn:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #1e293b, inset 0 2px 0 rgba(255,255,255,0.2);
+        }
+        .retro-card {
+            border: 4px solid #1e293b;
+            box-shadow: 8px 8px 0 rgba(30, 41, 59, 0.25);
+        }
+        /* Custom Scrollbar untuk Modal Portfolio */
+        .custom-scroll::-webkit-scrollbar {
+            width: 8px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 8px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 8px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+        /* Animasi Terapung */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+        /* Animasi Pop Notifikasi */
+        @keyframes popDown {
+            0% { transform: translate(-50%, -120%); opacity: 0; }
+            15% { transform: translate(-50%, 0%); opacity: 1; }
+            85% { transform: translate(-50%, 0%); opacity: 1; }
+            100% { transform: translate(-50%, -120%); opacity: 0; }
+        }
+        .toast-active {
+            animation: popDown 3.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+       /* Animasi Kemenangan & Konfeti Tamat Pengembaraan */
+        @keyframes victoryBounce {
+            0%, 100% { transform: translateY(0) scale(1); }
+            40% { transform: translateY(-18px) scale(1.06, 0.94); }
+            60% { transform: translateY(-22px) scale(0.95, 1.05); }
+            80% { transform: translateY(-4px) scale(1.04, 0.96); }
+        }
+        .animate-victory-jump {
+            animation: victoryBounce 1.1s cubic-bezier(0.28, 0.84, 0.42, 1) infinite;
+        }
+        @keyframes confettiFall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(105vh) rotate(720deg); opacity: 0.85; }
+        }
+        .confetti-piece {
+            position: absolute;
+            top: -20px;
+            animation: confettiFall linear infinite;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            image-rendering: pixelated;
+        }
+    </style>
+</head>
+<body class="w-screen h-screen relative bg-sky-400 text-slate-800">
+
+    <!-- ==================== KANVAS PERMAINAN 2D ==================== -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- ==================== NOTIFIKASI CHECKPOINT UNLOCKED ==================== -->
+    <div id="toastNotification" class="fixed top-20 left-1/2 -translate-x-1/2 z-40 pointer-events-none hidden">
+        <div class="bg-amber-300 border-4 border-slate-900 rounded-2xl px-5 py-3 shadow-xl flex items-center gap-3">
+            <span class="text-2xl">🏆</span>
+            <div>
+                <p id="toastTitle" class="font-pixel text-[10px] sm:text-xs text-slate-900">CHECKPOINT UNLOCKED!</p>
+                <p id="toastSubtitle" class="text-xs sm:text-sm font-bold text-amber-950 mt-0.5">Biografi Diri Diterokai</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== HUD (HEADS-UP DISPLAY) SEMASA BERMAIN ==================== -->
+    <div id="gameHud" class="hidden fixed top-0 left-0 right-0 z-20 p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+        <!-- Kiri: Penunjuk Progres & Peta -->
+        <div class="flex items-center gap-2 sm:gap-3 pointer-events-auto">
+            <div class="bg-white/95 backdrop-blur border-3 border-slate-900 rounded-2xl px-3.5 py-2 shadow-md flex items-center gap-3">
+                <div class="flex items-center gap-1.5">
+                    <span class="text-lg">🚩</span>
+                    <div>
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Progres Portfolio</div>
+                        <div class="flex items-center gap-2">
+                            <span id="progressText" class="font-pixel text-xs text-emerald-600">0/4</span>
+                            <div class="flex gap-1" id="progressDots">
+                                <span class="w-3 h-3 rounded-full bg-slate-200 border border-slate-400"></span>
+                                <span class="w-3 h-3 rounded-full bg-slate-200 border border-slate-400"></span>
+                                <span class="w-3 h-3 rounded-full bg-slate-200 border border-slate-400"></span>
+                                <span class="w-3 h-3 rounded-full bg-slate-200 border border-slate-400"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Butang Peta Portfolio -->
+            <button onclick="openMapModal()" class="retro-btn bg-amber-300 hover:bg-amber-400 text-slate-900 rounded-2xl px-3.5 py-2.5 flex items-center gap-2 font-bold text-xs sm:text-sm cursor-pointer">
+                <span>🗺️</span>
+                <span class="hidden sm:inline">Portfolio Map</span>
+            </button>
+        </div>
+
+        <!-- Tengah: Petunjuk Kawalan Desktop -->
+        <div class="hidden lg:flex items-center gap-2 bg-slate-900/75 text-white px-4 py-2 rounded-2xl text-xs backdrop-blur-sm">
+            <span class="px-2 py-0.5 bg-slate-700 rounded border border-slate-500 font-mono">◀ ▶</span> Gerak
+            <span class="mx-1 text-slate-400">•</span>
+            <span class="px-2 py-0.5 bg-slate-700 rounded border border-slate-500 font-mono">SPACE</span> Lompat
+            <span class="mx-1 text-slate-400">•</span>
+            <span class="px-2 py-0.5 bg-amber-500 text-slate-950 font-bold rounded border border-amber-300 font-mono">E</span> Buka Checkpoint
+        </div>
+
+        <!-- Kanan: Audio, Edit Mode & Pause -->
+        <div class="flex items-center gap-2 pointer-events-auto">
+            <button id="soundToggleBtn" onclick="toggleAudio()" title="Bunyi Kesan" class="retro-btn bg-white hover:bg-slate-100 text-slate-900 rounded-2xl p-2.5 font-bold text-sm cursor-pointer">
+                🔊
+            </button>
+            <button onclick="openPauseModal()" class="retro-btn bg-rose-400 hover:bg-rose-500 text-white rounded-2xl px-3.5 py-2.5 flex items-center gap-1.5 font-bold text-xs sm:text-sm cursor-pointer">
+                <span>⏸️</span>
+                <span>Pause</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== BUTANG INTERAKSI TERAPUNG APABILA DEKAT CHECKPOINT ==================== -->
+    <div id="interactPrompt" class="hidden fixed bottom-28 sm:bottom-24 left-1/2 -translate-x-1/2 z-20">
+        <button onclick="interactWithNearbyCheckpoint()" class="retro-btn bg-emerald-400 hover:bg-emerald-500 text-slate-950 rounded-2xl px-5 py-3 flex items-center gap-3 shadow-2xl animate-bounce cursor-pointer">
+            <span class="bg-slate-900 text-amber-300 font-pixel text-xs px-2.5 py-1.5 rounded-lg">E</span>
+            <div class="text-left">
+                <div class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-950">Checkpoint Dikesan!</div>
+                <div id="interactLabel" class="text-xs sm:text-sm font-extrabold text-slate-950">Buka Biografi Diri</div>
+            </div>
+        </button>
+    </div>
+
+    <!-- ==================== KAWALAN MAYA (MOBILE & TABLET) ==================== -->
+    <div id="touchControls" class="hidden fixed bottom-4 left-0 right-0 z-20 px-4 sm:px-8 flex items-end justify-between pointer-events-none md:hidden">
+        <!-- D-Pad Kiri & Kanan -->
+        <div class="flex items-center gap-3 pointer-events-auto">
+            <button id="btnLeft" class="retro-btn w-16 h-16 bg-white/90 active:bg-amber-300 rounded-2xl flex items-center justify-center text-2xl font-black text-slate-900 shadow-lg">
+                ◀
+            </button>
+            <button id="btnRight" class="retro-btn w-16 h-16 bg-white/90 active:bg-amber-300 rounded-2xl flex items-center justify-center text-2xl font-black text-slate-900 shadow-lg">
+                ▶
+            </button>
+        </div>
+
+        <!-- Butang Interaksi & Lompat -->
+        <div class="flex items-center gap-3 pointer-events-auto">
+            <button id="btnInteractTouch" onclick="interactWithNearbyCheckpoint()" class="retro-btn w-14 h-14 bg-amber-300 active:bg-amber-400 rounded-2xl flex flex-col items-center justify-center text-slate-900 shadow-lg">
+                <span class="font-pixel text-xs">E</span>
+                <span class="text-[9px] font-bold">BUKA</span>
+            </button>
+            <button id="btnJump" class="retro-btn w-16 h-16 bg-emerald-400 active:bg-emerald-500 rounded-2xl flex flex-col items-center justify-center text-slate-950 shadow-lg">
+                <span class="text-xl font-black">▲</span>
+                <span class="text-[9px] font-extrabold">LOMPAT</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== 1. HALAMAN PEMBUKAAN (LANDING PAGE) ==================== -->
+    <div id="landingScreen" class="fixed inset-0 z-30 flex items-center justify-center p-4 bg-gradient-to-b from-sky-400/60 via-sky-300/40 to-emerald-500/40 backdrop-blur-[2px]">
+        <div class="retro-card bg-white/95 max-w-2xl w-full rounded-3xl p-6 sm:p-10 text-center relative overflow-hidden">
+            <!-- Hiasan Pixel Atas -->
+            <div class="flex justify-center gap-2 mb-4">
+                <span class="inline-block px-3 py-1 bg-emerald-100 text-emerald-800 border-2 border-emerald-600 rounded-full text-xs font-extrabold tracking-wide">
+                    🎓 E-PORTFOLIO INTERAKTIF BAKAL GURU
+                </span>
+            </div>
+
+            <!-- Ikon Karakter Pixel SVG -->
+            <div class="w-20 h-20 mx-auto mb-4 bg-sky-100 border-4 border-slate-900 rounded-2xl flex items-center justify-center animate-float shadow-md">
+                <svg viewBox="0 0 16 16" class="w-14 h-14" shape-rendering="crispEdges">
+                    <!-- Topi Graduasi / Guru -->
+                    <rect x="3" y="1" width="10" height="2" fill="#1e293b"/>
+                    <rect x="5" y="3" width="6" height="1" fill="#f59e0b"/>
+                    <!-- Bentuk tudung -->
+                    <rect x="3" y="3" width="10" height="7" fill="#ec4899"/>
+                    <rect x="4" y="2" width="8" height="2" fill="#ec4899"/>
+                    <rect x="3" y="5" width="1" height="5" fill="#ec4899"/>
+                    <rect x="12" y="5" width="1" height="5" fill="#ec4899"/>
+                    <!-- Bahagian muka -->
+                    <rect x="5" y="4" width="6" height="5" fill="#fde68a"/>
+                    <!-- Mata -->
+                    <rect x="6" y="6" width="1" height="1" fill="#0f172a"/>
+                    <rect x="9" y="6" width="1" height="1" fill="#0f172a"/>
+                    <!-- Baju Kurung -->
+                    <rect x="4" y="9" width="8" height="4" fill="#a78bfa"/>
+                    <rect x="3" y="10" width="1" height="3" fill="#a78bfa"/>
+                    <rect x="12" y="10" width="1" height="3" fill="#a78bfa"/>
+                    <!-- Leher baju -->
+                    <rect x="7" y="9" width="2" height="1" fill="#fef3c7"/>
+                    <!-- Corak butang -->
+                    <rect x="8" y="10" width="1" height="1" fill="#fef3c7"/>
+                    <rect x="8" y="12" width="1" height="1" fill="#fef3c7"/>
+                    <!-- Kain Baju Kurung -->
+                    <rect x="3" y="13" width="10" height="2" fill="#a78bfa"/>
+                    <rect x="4" y="15" width="8" height="1" fill="#a78bfa"/>
+                </svg>
+            </div>
+
+            <!-- Tajuk Utama Wajib -->
+            <h1 class="font-pixel text-base sm:text-xl md:text-2xl text-slate-900 leading-relaxed mb-3">
+                PORTFOLIO TEACHER HANIS:<br>
+                <span class="text-emerald-600">PENGEMBARAAN MENGENALI DIRI SAYA </span>
+            </h1>
+
+            <p class="text-slate-600 text-sm sm:text-base max-w-lg mx-auto mb-6 leading-relaxed">
+                Kawal karakter Teacher Hanis merentasi dunia 2D, lompat melepasi halangan, dan terokai <strong>4 Checkpoint Utama</strong> untuk menilai profil akademik, falsafah pendidikan, projek inovasi serta refleksi keguruan.
+            </p>
+
+            <!-- Senarai Ringkas 4 Checkpoint -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-7 text-left">
+                <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-2.5">
+                    <div class="text-lg mb-1">🧑‍🏫</div>
+                    <div class="text-[13px] font-extrabold text-emerald-950">1. Biografi Diri</div>    
+                </div>
+                <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-2.5">
+                    <div class="text-lg mb-1">💡</div>
+                    <div class="text-[13px] font-extrabold text-sky-950">2. Falsafah Saya</div>
+                </div>
+                <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-2.5">
+                    <div class="text-lg mb-1">🚀</div>
+                    <div class="text-[12px] font-extrabold text-amber-950">3. Portfolio Projek</div>
+                </div>
+                <div class="bg-purple-50 border-2 border-purple-200 rounded-2xl p-2.5">
+                    <div class="text-lg mb-1">📘</div>
+                    <div class="text-[13px] font-extrabold text-purple-950">4. Refleksi Kendiri</div>
+                </div>
+            </div>
+
+            <!-- Butang START ADVENTURE -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <button onclick="startAdventure()" class="retro-btn w-full sm:w-auto bg-emerald-400 hover:bg-emerald-500 text-slate-950 font-pixel text-xs sm:text-sm px-8 py-4 rounded-2xl cursor-pointer">
+                    ▶ START ADVENTURE
+                </button>
+                <button onclick="openMapModal()" class="retro-btn w-full sm:w-auto bg-amber-200 hover:bg-amber-300 text-slate-900 font-pixel text-xs sm:text-sm px-5 py-4 rounded-2xl cursor-pointer">
+                    🗺️ Lihat Peta &amp; Kandungan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 2. MODAL PAUSE MENU ==================== -->
+    <div id="pauseModal" class="hidden fixed inset-0 z-40 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="retro-card bg-white max-w-md w-full rounded-3xl p-6 sm:p-8 text-center">
+            <div class="inline-block px-3 py-1 bg-rose-100 text-rose-700 rounded-full text-xs font-extrabold mb-2">PERMAINAN DIJEDA</div>
+            <h2 class="font-pixel text-lg sm:text-xl text-slate-900 mb-6">PAUSE MENU</h2>
+
+            <div class="space-y-3">
+                <button onclick="resumeGame()" class="retro-btn w-full bg-emerald-400 hover:bg-emerald-500 text-slate-950 font-bold py-3.5 px-5 rounded-2xl flex items-center justify-center gap-2 cursor-pointer">
+                    <span>▶️</span> Resume (Sambung)
+                </button>
+                <button onclick="closePauseModal(); openMapModal();" class="retro-btn w-full bg-amber-300 hover:bg-amber-400 text-slate-950 font-bold py-3.5 px-5 rounded-2xl flex items-center justify-center gap-2 cursor-pointer">
+                    <span>🗺️</span> Portfolio Map
+                </button>
+                <button onclick="restartGame()" class="retro-btn w-full bg-sky-300 hover:bg-sky-400 text-slate-950 font-bold py-3.5 px-5 rounded-2xl flex items-center justify-center gap-2 cursor-pointer">
+                    <span>🔄</span> Restart (Mula Semula)
+                </button>
+                <button onclick="resetAllSavedData()" class="retro-btn w-full bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-3 px-5 rounded-2xl flex items-center justify-center gap-2 text-xs cursor-pointer">
+                    <span>🗑️</span> Padam Rekod Progres &amp; Data Suntingan
+                </button>
+                <button onclick="exitToLanding()" class="retro-btn w-full bg-rose-400 hover:bg-rose-500 text-white font-bold py-3.5 px-5 rounded-2xl flex items-center justify-center gap-2 cursor-pointer">
+                    <span>🚪</span> Exit (Halaman Utama)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 3. MODAL PORTFOLIO MAP (FAST TRAVEL & STATUS) ==================== -->
+    <div id="mapModal" class="hidden fixed inset-0 z-40 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="retro-card bg-white max-w-3xl w-full rounded-3xl p-5 sm:p-8 max-h-[90vh] flex flex-col">
+            <div class="flex items-center justify-between pb-4 border-b-2 border-slate-100">
+                <div>
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-amber-600">Navigasi Dunia Pembelajaran</span>
+                    <h2 class="font-pixel text-sm sm:text-lg text-slate-900 mt-1">🗺️ PORTFOLIO MAP</h2>
+                </div>
+                <button onclick="closeMapModal()" class="retro-btn bg-slate-200 hover:bg-slate-300 text-slate-900 px-3.5 py-2 rounded-xl font-bold text-sm cursor-pointer">
+                    ✕ Tutup
+                </button>
+            </div>
+
+            <div class="overflow-y-auto custom-scroll py-4 space-y-4">
+                <p class="text-xs sm:text-sm text-slate-600">
+                    Pilih mana-mana checkpoint di bawah untuk terus bergerak (<em>Fast Travel</em>) ke lokasi tersebut di dalam permainan atau buka panel kandungannya secara langsung.
+                </p>
+
+                <!-- Visual Laluan Peta -->
+                <div id="mapCardsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- Dijana secara dinamik oleh JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 4. MODAL KANDUNGAN CHECKPOINT PORTFOLIO ==================== -->
+    <div id="checkpointModal" class="hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-6">
+        <div class="retro-card bg-white max-w-4xl w-full rounded-3xl max-h-[92vh] flex flex-col overflow-hidden">
+            <!-- Header Modal -->
+            <div id="cpModalHeader" class="p-4 sm:p-6 bg-emerald-50 border-b-4 border-slate-900 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div id="cpModalIcon" class="w-12 h-12 bg-white border-3 border-slate-900 rounded-2xl flex items-center justify-center text-2xl shadow-sm">
+                        🧑‍🏫
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span id="cpModalBadge" class="px-2.5 py-0.5 bg-emerald-600 text-white text-[10px] font-extrabold rounded-full uppercase">Checkpoint 1</span>
+                            <span id="cpStatusBadge" class="px-2.5 py-0.5 bg-amber-300 text-slate-900 text-[10px] font-extrabold rounded-full">✓ COMPLETED</span>
+                        </div>
+                        <h2 id="cpModalTitle" class="text-lg sm:text-2xl font-extrabold text-slate-900 mt-0.5">Biografi Diri</h2>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button id="toggleEditBtn" onclick="toggleEditMode()" class="retro-btn bg-amber-300 hover:bg-amber-400 text-slate-900 px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer">
+                        <span>✏️</span> <span id="editBtnLabel">Kemaskini Kandungan</span>
+                    </button>
+                    <button onclick="closeCheckpointModal()" class="retro-btn bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded-xl font-bold text-xs sm:text-sm cursor-pointer">
+                        Kembali ke Dunia ▶
+                    </button>
+                </div>
+            </div>
+
+            <!-- Badan Kandungan Modal (Boleh Skrol) -->
+            <div id="cpModalBody" class="p-4 sm:p-7 overflow-y-auto custom-scroll flex-1 space-y-6 bg-slate-50/60">
+                <!-- Kandungan terperinci dijana secara dinamik -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 5. MODAL PERINCIAN PROJEK (CHECKPOINT 3 SUB-MODAL) ==================== -->
+    <div id="projectDetailModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+        <div class="retro-card bg-white max-w-3xl w-full rounded-3xl max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="p-4 sm:p-6 bg-amber-100 border-b-4 border-slate-900 flex items-center justify-between gap-3">
+                <div>
+                    <span id="projDetailCategory" class="px-2.5 py-0.5 bg-amber-500 text-slate-950 text-[10px] font-extrabold rounded-full uppercase">Inovasi Pendidikan</span>
+                    <h3 id="projDetailTitle" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">Tajuk Projek</h3>
+                </div>
+                <button onclick="closeProjectDetail()" class="retro-btn bg-white hover:bg-slate-100 text-slate-900 px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm cursor-pointer">
+                    ✕ Tutup
+                </button>
+            </div>
+            <div id="projDetailBody" class="p-5 sm:p-6 overflow-y-auto custom-scroll space-y-5">
+                <!-- Perincian projek dijana di sini -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 6. HALAMAN KHAS TAMAT PENGEMBARAAN ==================== -->
+    <div id="victoryModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-hidden">
+        <!-- Lapisan Konfeti & Bintang Kemenangan -->
+        <div id="confettiContainer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+
+        <div class="retro-card bg-white max-w-2xl w-full rounded-3xl p-5 sm:p-8 text-center relative z-10 max-h-[92vh] overflow-y-auto custom-scroll">
+            <!-- Lencana Atas -->
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 bg-amber-300 border-2 border-slate-900 rounded-full text-xs font-extrabold text-slate-950 mb-4 shadow-sm">
+                <span>🏆</span>
+                <span>TAMAT PENGEMBARAAN • MISI SELESAI</span>
+                <span>⭐</span>
+            </div>
+
+            <!-- Watak Pemain Meraikan Kejayaan (Animasi Melompat Gembira) -->
+            <div class="relative w-28 h-28 mx-auto mb-4 flex items-center justify-center">
+                <!-- Aura Bintang Berkelip -->
+                <span class="absolute -top-1 -left-2 text-2xl animate-pulse">✨</span>
+                <span class="absolute -top-2 -right-2 text-2xl animate-bounce">🌟</span>
+                <span class="absolute bottom-1 -left-3 text-xl animate-bounce">🎉</span>
+                <span class="absolute bottom-1 -right-3 text-xl animate-pulse">🎊</span>
+
+                <div class="w-24 h-24 bg-gradient-to-b from-sky-200 to-emerald-200 border-4 border-slate-900 rounded-2xl flex items-center justify-center shadow-lg animate-victory-jump">
+                    <svg viewBox="0 0 16 16" class="w-16 h-16" shape-rendering="crispEdges">
+                        <!-- Topi Graduasi / Guru -->
+                        <rect x="3" y="1" width="10" height="2" fill="#1e293b"/>
+                        <rect x="5" y="3" width="6" height="1" fill="#f59e0b"/>
+                        <!-- Tudung & Muka Ceria -->
+                        <rect x="3" y="3" width="10" height="7" fill="#ec4899"/>
+                        <rect x="4" y="2" width="8" height="2" fill="#ec4899"/>
+                        <rect x="5" y="4" width="6" height="5" fill="#fde68a"/>
+                        <rect x="6" y="6" width="1" height="1" fill="#0f172a"/>
+                        <rect x="9" y="6" width="1" height="1" fill="#0f172a"/>
+                        <rect x="7" y="7" width="2" height="1" fill="#dc2626"/>
+                        <!-- Baju Kurung Lavender -->
+                        <rect x="4" y="9" width="8" height="4" fill="#a78bfa"/>
+                        <rect x="2" y="7" width="2" height="3" fill="#a78bfa"/>
+                        <rect x="12" y="7" width="2" height="3" fill="#a78bfa"/>
+                        <rect x="3" y="13" width="10" height="3" fill="#a78bfa"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Tajuk Utama Kemenangan -->
+            <h2 class="font-pixel text-sm sm:text-lg md:text-xl text-emerald-600 leading-relaxed mb-2">
+                TAHNIAH! ANDA TELAH MENAMATKAN PENGEMBARAAN!
+            </h2>
+
+            <p class="text-xs sm:text-sm text-slate-600 max-w-lg mx-auto mb-5 leading-relaxed">
+                Terima kasih kerana sudi meluangkan masa menerokai setiap hentian ilmu dalam perjalanan e-portfolio keguruan ini. Semoga perkongsian ini memberi gambaran menyeluruh tentang dedikasi dan kesediaan saya sebagai bakal pendidik.
+            </p>
+
+            <!-- Ringkasan Pencapaian Pemain -->
+            <div class="bg-slate-50 border-3 border-slate-900 rounded-2xl p-4 sm:p-5 mb-6 text-left space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-slate-200">
+                    <div>
+                        <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Status Penyelesaian Permainan</div>
+                        <div class="text-sm sm:text-base font-extrabold text-emerald-700 flex items-center gap-1.5 mt-0.5">
+                            <span>✅</span> 100% LENGKAP &amp; DITEROKAI
+                        </div>
+                    </div>
+                    <div class="bg-amber-300 border-2 border-slate-900 px-3.5 py-1.5 rounded-xl text-center">
+                        <div class="text-[10px] font-extrabold text-slate-800">CHECKPOINT SELESAI</div>
+                        <div id="victoryCheckpointCount" class="font-pixel text-xs sm:text-sm text-slate-950 mt-0.5">4 / 4</div>
+                    </div>
+                </div>
+
+                <!-- Senarai Pengesahan 4 Destinasi -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                    <div class="flex items-center gap-2 bg-emerald-100/80 border border-emerald-300 rounded-xl px-3 py-2 font-bold text-emerald-950">
+                        <span>✓</span> <span>1. Biografi Diri Dilawati</span>
+                    </div>
+                    <div class="flex items-center gap-2 bg-sky-100/80 border border-sky-300 rounded-xl px-3 py-2 font-bold text-sky-950">
+                        <span>✓</span> <span>2. Falsafah Pengajaran Dilawati</span>
+                    </div>
+                    <div class="flex items-center gap-2 bg-amber-100/80 border border-amber-300 rounded-xl px-3 py-2 font-bold text-amber-950">
+                        <span>✓</span> <span>3. Portfolio Projek Dilawati</span>
+                    </div>
+                    <div class="flex items-center gap-2 bg-purple-100/80 border border-purple-300 rounded-xl px-3 py-2 font-bold text-purple-950">
+                        <span>✓</span> <span>4. Refleksi Kendiri Dilawati</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dua Butang Utama Wajib -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <button onclick="playAgainFromVictory()" class="retro-btn w-full sm:w-auto bg-emerald-400 hover:bg-emerald-500 text-slate-950 font-pixel text-[11px] sm:text-xs px-6 py-4 rounded-2xl cursor-pointer flex items-center justify-center gap-2">
+                    <span>🔄</span> Main Semula
+                </button>
+                <button onclick="returnToPortfolioFromVictory()" class="retro-btn w-full sm:w-auto bg-amber-300 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm px-6 py-4 rounded-2xl cursor-pointer flex items-center justify-center gap-2">
+                    <span>🏠</span> Kembali ke Portfolio
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ============================================================================
+           1. PENYIMPANAN DATA PORTFOLIO & DEFAULT CONTENT (BOLEH DIKEMASKINI OLEH PENGGUNA)
+           ============================================================================ */
+        const STORAGE_KEY_DATA = 'teacher_portfolio_2d_data_v1';
+        const STORAGE_KEY_PROGRESS = 'teacher_portfolio_2d_progress_v1';
+
+        const defaultPortfolioData = {
+            cp1: {
+                name: "Nama Penuh Anda",
+                role: "Siswa Pendidik / Bakal Guru",
+                institution: "Nama Institusi Pengajian",
+                photoUrl: "https://placehold.co/300x300/10b981/ffffff?text=Foto+Profil+Guru",
+                summary: {
+                    origin: "Nyatakan asal kelahiran dan tempat anda dibesarkan.",
+                    earlyEducation: "Ceritakan pengalaman pendidikan awal, sekolah rendah dan sekolah menengah.",
+                    inspiration: "Jelaskan pengalaman atau individu yang memberi inspirasi untuk memilih bidang perguruan."
+                },
+                quote: "Seorang guru yang baik mampu mengubah kehidupan melalui ilmu, inspirasi dan teladan.",
+                education: [
+                    { year: "Tahun", title: "Nama Kelayakan / Peringkat Pendidikan", place: "Nama Sekolah / Institusi" },
+                    { year: "Tahun", title: "Nama Kelayakan / Peringkat Pendidikan", place: "Nama Sekolah / Institusi" },
+                    { year: "Tahun", title: "Nama Kelayakan / Peringkat Pendidikan", place: "Nama Sekolah / Institusi" }
+                ],
+                experience: [
+                    { role: "Jawatan / Pengalaman", org: "Nama Organisasi / Institusi", desc: "Huraikan pengalaman, tanggungjawab dan penglibatan anda." },
+                    { role: "Jawatan / Pengalaman", org: "Nama Organisasi / Institusi", desc: "Huraikan pengalaman, tanggungjawab dan penglibatan anda." },
+                    { role: "Jawatan / Pengalaman", org: "Nama Organisasi / Institusi", desc: "Huraikan pengalaman, tanggungjawab dan penglibatan anda." }
+                ],
+                achievements: [
+                    "Nyatakan pencapaian atau pengiktirafan pertama.",
+                    "Nyatakan pencapaian atau pengiktirafan kedua.",
+                    "Nyatakan pencapaian atau pengiktirafan ketiga."
+                ]
+            },
+            cp2: {
+                philosophy: "Saya percaya bahawa setiap murid adalah individu unik yang mempunyai potensi intelek, rohani, emosi dan jasmani yang tersendiri. Pendidikan bukan sekadar memindahkan maklumat, tetapi menyalakan rasa ingin tahu, membina sahsiah terpuji, dan menyediakan persekitaran pembelajaran yang selamat serta inklusif.",
+                vision: "Menjadi pendidik inspirasi yang memacu pembelajaran bermakna, berdaya cipta dan berteraskan nilai insani demi melahirkan generasi pelapis negara yang seimbang dan berdaya saing global.",
+                mission: [
+                    "Melaksanakan pengajaran berpusatkan murid yang menyeronokkan, aktif dan menyokong kepelbagaian gaya pembelajaran.",
+                    "Mengintegrasikan teknologi digital secara beretika dan kreatif bagi meningkatkan kefahaman konsep murid.",
+                    "Membina hubungan kolaboratif yang erat bersama ibu bapa, rakan sejawat dan komuniti sekolah."
+                ],
+                strategies: [
+                    { title: "Pembelajaran Berasaskan Inkuiri & Projek (PBL)", desc: "Menggalakkan murid meneroka masalah dunia sebenar, berfikir secara kritis dan membentangkan dapatan secara kreatif." },
+                    { title: "Gamifikasi & Pembelajaran Interaktif", desc: "Mengaplikasikan elemen permainan seperti ganjaran, cabaran berperingkat dan maklum balas segera untuk meningkatkan motivasi intrinsik." },
+                    { title: "Pembelajaran Terbeza (Differentiated Instruction)", desc: "Menyesuaikan kandungan, proses dan produk pembelajaran mengikut tahap kesediaan serta minat setiap murid." }
+                ],
+                professionalism: "Berpegang teguh kepada Kod Etika Perguruan Malaysia dan Standard Guru Malaysia (SGM 2.0) dengan mengamalkan integriti, akauntabiliti, pembelajaran sepanjang hayat serta kasih sayang dalam mendidik.",
+                commitment: "Saya komited memastikan tiada murid yang tercicir (No Child Left Behind) dengan memberi bimbingan pemulihan dan pengayaan yang adil, empati serta berterusan."
+            },
+            cp3: {
+                projects: [
+                    {
+                        id: "proj-1",
+                        category: "Inovasi Dalam Pendidikan",
+                        title: "EduQuest 2D: Kit Gamifikasi Interaktif Bilik Darjah",
+                        thumbnail: "https://placehold.co/600x340/f59e0b/ffffff?text=Inovasi+EduQuest+2D",
+                        shortDesc: "Bahan bantu mengajar berasaskan permainan pengembaraan 2D untuk meningkatkan penguasaan konsep asas murid.",
+                        objectives: [
+                            "Meningkatkan penglibatan aktif murid sebanyak 85% semasa sesi PdPc.",
+                            "Membantu murid memahami topik abstrak melalui visualisasi interaktif."
+                        ],
+                        process: "Dibangunkan menggunakan model reka bentuk instruksional ADDIE (Analisis, Reka Bentuk, Pembangunan, Pelaksanaan dan Penilaian) serta diuji rintis kepada 35 orang murid semasa praktikum.",
+                        outcome: "Skor min ujian pasca meningkat sebanyak 32% berbanding ujian pra, dan projek ini meraih Anugerah Emas Hari Inovasi.",
+                        docLink: "Dokumentasi_Inovasi_EduQuest.pdf (Placeholder Pautan)"
+                    },
+                    {
+                        id: "proj-2",
+                        category: "Bahan Bantu Mengajar (BBM)",
+                        title: "Kit Manipulatif Smart-Board & Kad AR (Augmented Reality)",
+                        thumbnail: "https://placehold.co/600x340/10b981/ffffff?text=Kit+BBM+Smart-Board+%26+AR",
+                        shortDesc: "Gabungan bahan maujud dan imbasan kod QR/AR untuk pembelajaran kinestetik dan visual.",
+                        objectives: [
+                            "Menyokong murid pelbagai kecerdasan (visual-ruang dan kinestetik).",
+                            "Memudahkan guru menjalankan pentaksiran formatif secara pantas."
+                        ],
+                        process: "Menghasilkan kad imbasan berlaminasi tahan lasak yang dipautkan dengan model 3D dan kuiz kendiri digital.",
+                        outcome: "Digunakan oleh panitia mata pelajaran di sekolah praktikum sebagai bahan rujukan bilik darjah.",
+                        docLink: "Manual_Penggunaan_BBM_AR.pdf (Placeholder Pautan)"
+                    },
+                    {
+                        id: "proj-3",
+                        category: "Projek Akademik & Kajian Tindakan",
+                        title: "Kajian Tindakan: Teknik 'Peta Cerita Visual' dalam Penulisan",
+                        thumbnail: "https://placehold.co/600x340/3b82f6/ffffff?text=Kajian+Tindakan+Akademik",
+                        shortDesc: "Kajian sistematik bagi mengatasi kesukaran murid menjana idea tersusun dalam penulisan karangan.",
+                        objectives: [
+                            "Mengenal pasti keberkesanan teknik Peta Cerita Visual dalam menyusun perenggan.",
+                            "Meningkatkan keyakinan diri murid lemah untuk mula menulis."
+                        ],
+                        process: "Dilaksanakan dalam dua kitaran kajian tindakan melibatkan pemerhatian, analisis dokumen latihan murid dan temu bual separa berstruktur.",
+                        outcome: "90% peserta kajian berjaya menghasilkan karangan lengkap melebihi jumlah patah perkataan minimum dengan struktur yang koheren.",
+                        docLink: "Laporan_Penuh_Kajian_Tindakan.pdf (Placeholder Pautan)"
+                    },
+                    {
+                        id: "proj-4",
+                        category: "Projek Pembangunan Digital",
+                        title: "Portal Mikro-Pembelajaran & Kuiz Kendiri Murid",
+                        thumbnail: "https://placehold.co/600x340/8b5cf6/ffffff?text=Portal+Mikro-Pembelajaran",
+                        shortDesc: "Laman sesawang pembelajaran kendiri mesra telefon pintar untuk ulang kaji di rumah bersama ibu bapa.",
+                        objectives: [
+                            "Menyediakan akses nota ringkas, video penerangan dan latihan kendiri 24/7.",
+                            "Menggalakkan pembelajaran terarah kendiri (Self-Directed Learning)."
+                        ],
+                        process: "Dibina menggunakan teknologi web moden dengan antaramuka mesra kanak-kanak serta papan pemuka markah automatik.",
+                        outcome: "Mendapat maklum balas positif daripada 95% ibu bapa yang memantau ulang kaji anak di rumah.",
+                        docLink: "Demo_Portal_MikroPembelajaran.url (Placeholder Pautan)"
+                    }
+                ]
+            },
+            cp4: {
+                learningReflection: "Sepanjang mengikuti pengajian perguruan, perspektif saya terhadap profesion keguruan telah berubah secara mendalam. Pada awalnya, saya menyangka tugas guru hanyalah menyampaikan isi pelajaran. Namun, melalui kuliah pedagogi, psikologi pendidikan dan tugasan mikro-pengajaran, saya menyedari bahawa guru ialah arkitek pengalaman pembelajaran yang perlu memahami emosi, latar belakang sosioekonomi dan tahap kognitif setiap murid.",
+                practicumReflection: "Pengalaman praktikum di sekolah merupakan medan ujian sebenar yang mematangkan jati diri saya. Minggu pertama mencabar kemahiran pengurusan masa dan kawalan kelas saya. Dengan bimbingan guru pembimbing dan pensyarah penyelia, saya belajar menetapkan rutin bilik darjah yang jelas, menggunakan isyarat bukan lisan serta mempelbagaikan aktiviti kumpulan kecil sehingga murid menunjukkan minat yang luar biasa.",
+                strengths: [
+                    "Kreatif dan pantas mengadaptasi teknologi digital dalam penyediaan Bahan Bantu Mengajar (BBM).",
+                    "Mempunyai tahap empati dan kesabaran yang tinggi apabila membimbing murid pemulihan.",
+                    "Terbuka menerima teguran membina daripada pensyarah penyelia dan guru pembimbing."
+                ],
+                weaknesses: [
+                    "Pengurusan masa semasa fasa penutup pengajaran kadangkala agak tergesa-gesa apabila aktiviti kumpulan mengambil masa lebih lama.",
+                    "Perlu memperhalusi teknik penyoalan aras tinggi (KBAT) secara spontan semasa perbincangan kelas."
+                ],
+                challenges: "Cabaran utama yang dihadapi ialah mengurus jurang penguasaan yang luas dalam satu bilik darjah yang sama serta kekangan capaian internet semasa melaksanakan aktiviti digital. Saya mengatasinya dengan menyediakan bahan sokongan luar talian (offline) dan sistem bimbingan rakan sebaya.",
+                futurePlan: "Pada masa hadapan, saya merancang untuk terus mendalami bidang teknologi pendidikan dan kajian tindakan bilik darjah, menyambung pengajian ke peringkat Sarjana Pendidikan, serta menjadi guru inovatif yang menyumbang kepada komuniti pendidik di peringkat kebangsaan."
+            }
+        };
+
+        let portfolioData = loadPortfolioData();
+        let unlockedCheckpoints = loadProgressData();
+        let activeCheckpointId = null;
+        let isEditMode = false;
+        let victoryShown = false;
+
+        function loadPortfolioData() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY_DATA);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    const data = {
+                        ...defaultPortfolioData,
+                        ...parsed,
+                        cp1: { ...defaultPortfolioData.cp1, ...(parsed.cp1 || {}) },
+                        cp2: { ...defaultPortfolioData.cp2, ...(parsed.cp2 || {}) },
+                        cp3: { ...defaultPortfolioData.cp3, ...(parsed.cp3 || {}) },
+                        cp4: { ...defaultPortfolioData.cp4, ...(parsed.cp4 || {}) }
+                    };
+
+                    if (typeof data.cp1.summary === 'string') {
+                        data.cp1.summary = {
+                            origin: data.cp1.summary,
+                            earlyEducation: "",
+                            inspiration: ""
+                        };
+                    } else {
+                        data.cp1.summary = {
+                            origin: data.cp1.summary?.origin ?? defaultPortfolioData.cp1.summary.origin,
+                            earlyEducation: data.cp1.summary?.earlyEducation ?? defaultPortfolioData.cp1.summary.earlyEducation,
+                            inspiration: data.cp1.summary?.inspiration ?? defaultPortfolioData.cp1.summary.inspiration
+                        };
+                    }
+
+                    data.cp1.quote = data.cp1.quote ?? defaultPortfolioData.cp1.quote;
+                    data.cp1.education = Array.isArray(data.cp1.education)
+                        ? data.cp1.education
+                        : JSON.parse(JSON.stringify(defaultPortfolioData.cp1.education));
+                    delete data.cp1.skills;
+                    return data;
+                }
+            } catch (e) {
+                console.warn("Gagal memuatkan data simpanan:", e);
+            }
+            return JSON.parse(JSON.stringify(defaultPortfolioData));
+        }
+
+        function savePortfolioData() {
+            try {
+                localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(portfolioData));
+            } catch (e) {
+                console.warn("Gagal menyimpan data:", e);
+            }
+        }
+
+        function loadProgressData() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY_PROGRESS);
+                if (saved) return JSON.parse(saved);
+            } catch (e) {
+                console.warn("Gagal memuatkan progres:", e);
+            }
+            return { cp1: false, cp2: false, cp3: false, cp4: false };
+        }
+
+        function saveProgressData() {
+            try {
+                localStorage.setItem(STORAGE_KEY_PROGRESS, JSON.stringify(unlockedCheckpoints));
+            } catch (e) {
+                console.warn("Gagal menyimpan progres:", e);
+            }
+            updateProgressHUD();
+        }
+
+        /* ============================================================================
+           2. SISTEM AUDIO RETRO (TONE.JS - TIADA PAUTAN LUAR)
+           ============================================================================ */
+        let soundEnabled = true;
+        let synth = null;
+
+        function initAudio() {
+            if (!synth && typeof Tone !== 'undefined') {
+                try {
+                    synth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: "square" },
+                        envelope: { attack: 0.01, decay: 0.1, sustain: 0.05, release: 0.1 }
+                    }).toDestination();
+                    synth.volume.value = -12;
+                } catch (e) {
+                    console.warn("Audio tidak disokong:", e);
+                }
+            }
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            initAudio();
+            if (!synth) return;
+            try {
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                const now = Tone.now();
+                if (type === 'jump') {
+                    synth.triggerAttackRelease("C4", "32n", now);
+                    synth.triggerAttackRelease("G4", "16n", now + 0.05);
+                } else if (type === 'checkpoint') {
+                    synth.triggerAttackRelease("C5", "16n", now);
+                    synth.triggerAttackRelease("E5", "16n", now + 0.08);
+                    synth.triggerAttackRelease("G5", "16n", now + 0.16);
+                    synth.triggerAttackRelease("C6", "8n", now + 0.24);
+                } else if (type === 'interact') {
+                    synth.triggerAttackRelease("E5", "32n", now);
+                    synth.triggerAttackRelease("A5", "16n", now + 0.06);
+                } else if (type === 'coin') {
+                    synth.triggerAttackRelease("B5", "32n", now);
+                    synth.triggerAttackRelease("E6", "16n", now + 0.06);
+                } else if (type === 'victory') {
+                    synth.triggerAttackRelease("C5", "8n", now);
+                    synth.triggerAttackRelease("E5", "8n", now + 0.12);
+                    synth.triggerAttackRelease("G5", "8n", now + 0.24);
+                    synth.triggerAttackRelease("C6", "4n", now + 0.36);
+                }
+            } catch (e) {}
+        }
+
+        function toggleAudio() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('soundToggleBtn');
+            btn.textContent = soundEnabled ? '🔊' : '🔇';
+        }
+
+        /* ============================================================================
+           3. ENJIN PERMAINAN 2D PLATFORMER (CANVAS, FIZIK, DUNIA & KARAKTER)
+           ============================================================================ */
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let gameState = 'LANDING'; // LANDING, PLAYING, PAUSED, MODAL
+        let worldWidth = 4200;
+        let groundY = 0;
+        let cameraX = 0;
+        let animFrame = 0;
+        let particles = [];
+
+        const keys = {
+            left: false,
+            right: false,
+            up: false
+        };
+
+        const player = {
+            x: 120,
+            y: 100,
+            width: 38,
+            height: 52,
+            vx: 0,
+            vy: 0,
+            speed: 5.2,
+            jumpPower: -13.5,
+            gravity: 0.62,
+            grounded: false,
+            facing: 'right',
+            state: 'idle',
+            landTimer: 0
+        };
+
+        const checkpointsMeta = [
+            {
+                id: 'cp1',
+                num: 1,
+                title: 'Biografi Diri',
+                shortTitle: '1. BIOGRAFI',
+                subtitle: 'Profil Peribadi, Pendidikan & Pencapaian',
+                icon: '🧑‍🏫',
+                color: '#10b981',
+                bgClass: 'bg-emerald-50 border-emerald-500',
+                x: 820,
+                offsetY: 0
+            },
+            {
+                id: 'cp2',
+                num: 2,
+                title: 'Falsafah Pengajaran Saya',
+                shortTitle: '2. FALSAFAH',
+                subtitle: 'Prinsip Pendidikan, Visi, Misi & Pedagogi',
+                icon: '💡',
+                color: '#0ea5e9',
+                bgClass: 'bg-sky-50 border-sky-500',
+                x: 1850,
+                offsetY: -130
+            },
+            {
+                id: 'cp3',
+                num: 3,
+                title: 'Portfolio Projek',
+                shortTitle: '3. PROJEK & BBM',
+                subtitle: 'Inovasi Pendidikan, BBM & Pembangunan Digital',
+                icon: '🚀',
+                color: '#f59e0b',
+                bgClass: 'bg-amber-50 border-amber-500',
+                x: 2920,
+                offsetY: -90
+            },
+            {
+                id: 'cp4',
+                num: 4,
+                title: 'Refleksi Kendiri',
+                shortTitle: '4. REFLEKSI',
+                subtitle: 'Pengalaman Praktikum, Cabaran & Perancangan',
+                icon: '🪞',
+                color: '#8b5cf6',
+                bgClass: 'bg-purple-50 border-purple-500',
+                x: 3880,
+                offsetY: -150
+            }
+        ];
+
+        let knowledgeStars = [];
+
+        function initStars() {
+            knowledgeStars = [
+                { x: 420, yOffset: -90, collected: false, label: "PAK-21" },
+                { x: 560, yOffset: -150, collected: false, label: "KBAT" },
+                { x: 1220, yOffset: -110, collected: false, label: "BBM" },
+                { x: 1520, yOffset: -170, collected: false, label: "INOVASI" },
+                { x: 2350, yOffset: -120, collected: false, label: "PBD" },
+                { x: 3380, yOffset: -120, collected: false, label: "ETIKA" },
+                { x: 3620, yOffset: -180, collected: false, label: "REFLEKSI" }
+            ];
+        }
+
+        function getPlatforms() {
+            return [
+                { x: 0, y: groundY, w: 2150, h: 200, type: 'ground' },
+                { x: 2150, y: groundY + 10, w: 370, h: 24, type: 'bridge' },
+                { x: 2520, y: groundY, w: 1750, h: 200, type: 'ground' },
+
+                { x: 370, y: groundY - 75, w: 130, h: 24, type: 'brick' },
+                { x: 530, y: groundY - 135, w: 130, h: 24, type: 'brick' },
+
+                { x: 1180, y: groundY - 65, w: 120, h: 24, type: 'brick' },
+                { x: 1350, y: groundY - 125, w: 120, h: 24, type: 'brick' },
+                { x: 1520, y: groundY - 175, w: 140, h: 24, type: 'brick' },
+                { x: 1720, y: groundY - 130, w: 280, h: 32, type: 'grass_plat' },
+
+                { x: 2630, y: groundY - 60, w: 110, h: 24, type: 'brick' },
+                { x: 2790, y: groundY - 90, w: 280, h: 32, type: 'grass_plat' },
+
+                { x: 3260, y: groundY - 65, w: 110, h: 24, type: 'brick' },
+                { x: 3420, y: groundY - 120, w: 110, h: 24, type: 'brick' },
+                { x: 3580, y: groundY - 170, w: 110, h: 24, type: 'brick' },
+                { x: 3740, y: groundY - 150, w: 320, h: 36, type: 'grass_plat' }
+            ];
+        }
+
+        const clouds = [
+            { x: 150, y: 80, s: 1.1 },
+            { x: 650, y: 120, s: 0.9 },
+            { x: 1150, y: 70, s: 1.3 },
+            { x: 1700, y: 110, s: 1.0 },
+            { x: 2250, y: 75, s: 1.2 },
+            { x: 2850, y: 115, s: 0.95 },
+            { x: 3450, y: 80, s: 1.25 },
+            { x: 3950, y: 105, s: 1.0 }
+        ];
+
+        const trees = [220, 690, 1060, 1650, 2060, 2580, 3160, 3700];
+        const hills = [
+            { x: 100, w: 320, h: 140, color: '#4ade80' },
+            { x: 520, w: 420, h: 190, color: '#22c55e' },
+            { x: 1100, w: 380, h: 160, color: '#4ade80' },
+            { x: 1680, w: 450, h: 210, color: '#22c55e' },
+            { x: 2550, w: 360, h: 150, color: '#4ade80' },
+            { x: 3100, w: 460, h: 200, color: '#22c55e' },
+            { x: 3700, w: 420, h: 180, color: '#4ade80' }
+        ];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            const prevGround = groundY;
+            groundY = Math.max(320, canvas.height - 110);
+
+            if (prevGround > 0 && player.y > 0) {
+                const diff = groundY - prevGround;
+                player.y += diff;
+            } else {
+                player.y = groundY - player.height;
+            }
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        function spawnParticles(x, y, color, count = 12) {
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: x,
+                    y: y,
+                    vx: (Math.random() - 0.5) * 6,
+                    vy: (Math.random() - 1) * 6 - 1,
+                    size: Math.random() * 6 + 4,
+                    color: color,
+                    life: 40 + Math.random() * 20
+                });
+            }
+        }
+
+        /* ============================================================================
+           4. LOGIK KEMASKINI FIZIK & PERGERAKAN
+           ============================================================================ */
+        let nearbyCheckpoint = null;
+
+        function updateGame() {
+            animFrame++;
+
+            clouds.forEach(c => {
+                c.x -= 0.25 * c.s;
+                if (c.x < -150) c.x = worldWidth + 100;
+            });
+
+            if (gameState !== 'PLAYING') return;
+
+            if (keys.left) {
+                player.vx = -player.speed;
+                player.facing = 'left';
+            } else if (keys.right) {
+                player.vx = player.speed;
+                player.facing = 'right';
+            } else {
+                player.vx *= 0.78;
+                if (Math.abs(player.vx) < 0.2) player.vx = 0;
+            }
+
+            if (keys.up && player.grounded) {
+                player.vy = player.jumpPower;
+                player.grounded = false;
+                player.state = 'jump';
+                playSound('jump');
+                spawnParticles(player.x + player.width / 2, player.y + player.height, '#ffffff', 6);
+            }
+
+            player.vy += player.gravity;
+            if (player.vy > 15) player.vy = 15;
+
+            const wasGrounded = player.grounded;
+            player.x += player.vx;
+            player.y += player.vy;
+
+            if (player.x < 20) player.x = 20;
+            if (player.x > worldWidth - player.width - 20) player.x = worldWidth - player.width - 20;
+
+            player.grounded = false;
+            const platforms = getPlatforms();
+
+            for (let p of platforms) {
+                if (
+                    player.vy >= 0 &&
+                    player.x + player.width - 6 > p.x &&
+                    player.x + 6 < p.x + p.w &&
+                    player.y + player.height >= p.y &&
+                    player.y + player.height - player.vy <= p.y + 16
+                ) {
+                    player.y = p.y - player.height;
+                    player.vy = 0;
+                    player.grounded = true;
+                }
+            }
+
+            if (!wasGrounded && player.grounded) {
+                player.landTimer = 8;
+                spawnParticles(player.x + player.width / 2, player.y + player.height, '#bbf7d0', 5);
+            }
+
+            if (player.landTimer > 0) {
+                player.landTimer--;
+                player.state = 'land';
+            } else if (!player.grounded) {
+                player.state = 'jump';
+            } else if (Math.abs(player.vx) > 0.6) {
+                player.state = 'run';
+            } else {
+                player.state = 'idle';
+            }
+
+            knowledgeStars.forEach(star => {
+                if (!star.collected) {
+                    const sy = groundY + star.yOffset;
+                    const dx = (player.x + player.width / 2) - star.x;
+                    const dy = (player.y + player.height / 2) - sy;
+                    if (Math.hypot(dx, dy) < 38) {
+                        star.collected = true;
+                        playSound('coin');
+                        spawnParticles(star.x, sy, '#fde047', 14);
+                    }
+                }
+            });
+
+            const targetCamX = player.x - canvas.width * 0.35;
+            const maxCamX = Math.max(0, worldWidth - canvas.width);
+            cameraX += (Math.max(0, Math.min(maxCamX, targetCamX)) - cameraX) * 0.12;
+
+            nearbyCheckpoint = null;
+            for (let cp of checkpointsMeta) {
+                const cpY = groundY + cp.offsetY;
+                const distX = Math.abs((player.x + player.width / 2) - cp.x);
+                const distY = Math.abs((player.y + player.height) - cpY);
+
+                if (distX < 65 && distY < 75) {
+                    nearbyCheckpoint = cp;
+                    if (!unlockedCheckpoints[cp.id]) {
+                        unlockedCheckpoints[cp.id] = true;
+                        saveProgressData();
+                        playSound('checkpoint');
+                        spawnParticles(cp.x, cpY - 50, cp.color, 25);
+                        showToast("CHECKPOINT UNLOCKED!", `${cp.title} Kini Sedia Diterokai`);
+                        checkVictoryCondition();
+                    }
+                    break;
+                }
+            }
+
+            const promptEl = document.getElementById('interactPrompt');
+            const labelEl = document.getElementById('interactLabel');
+            if (nearbyCheckpoint) {
+                promptEl.classList.remove('hidden');
+                labelEl.textContent = `Buka: ${nearbyCheckpoint.title}`;
+            } else {
+                promptEl.classList.add('hidden');
+            }
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const pt = particles[i];
+                pt.x += pt.vx;
+                pt.y += pt.vy;
+                pt.vy += 0.25;
+                pt.life--;
+                if (pt.life <= 0) particles.splice(i, 1);
+            }
+        }
+
+        /* ============================================================================
+           5. LUKISAN PIXEL ART DUNIA, CHECKPOINT & KARAKTER
+           ============================================================================ */
+        function drawGame() {
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            skyGrad.addColorStop(0, '#38bdf8');
+            skyGrad.addColorStop(0.65, '#bae6fd');
+            skyGrad.addColorStop(1, '#e0f2fe');
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = '#fef08a';
+            ctx.beginPath();
+            ctx.arc(canvas.width - 110, 95, 48, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#fde047';
+            ctx.beginPath();
+            ctx.arc(canvas.width - 110, 95, 36, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.save();
+            clouds.forEach(c => {
+                const drawX = c.x - cameraX * 0.3;
+                if (drawX > -150 && drawX < canvas.width + 150) {
+                    drawPixelCloud(drawX, c.y, c.s);
+                }
+            });
+
+            hills.forEach(h => {
+                const drawX = h.x - cameraX * 0.5;
+                if (drawX + h.w > -100 && drawX < canvas.width + 100) {
+                    ctx.fillStyle = h.color;
+                    ctx.beginPath();
+                    ctx.arc(drawX + h.w / 2, groundY + 20, h.w / 2, Math.PI, 0);
+                    ctx.fill();
+                }
+            });
+
+            ctx.translate(-Math.floor(cameraX), 0);
+
+            ctx.fillStyle = '#0284c7';
+            ctx.fillRect(2140, groundY + 25, 390, 180);
+            ctx.fillStyle = '#7dd3fc';
+            const waveOffset = Math.sin(animFrame * 0.08) * 8;
+            for (let wx = 2165; wx < 2500; wx += 45) {
+                ctx.fillRect(wx + waveOffset, groundY + 32, 22, 5);
+            }
+
+            trees.forEach(tx => {
+                drawPixelTree(tx, groundY);
+            });
+
+            const platforms = getPlatforms();
+            platforms.forEach(p => {
+                drawPlatform(p);
+            });
+
+            knowledgeStars.forEach(star => {
+                if (!star.collected) {
+                    const sy = groundY + star.yOffset + Math.sin(animFrame * 0.07 + star.x) * 5;
+                    drawKnowledgeStar(star.x, sy, star.label);
+                }
+            });
+
+            checkpointsMeta.forEach(cp => {
+                const cpY = groundY + cp.offsetY;
+                drawCheckpointFlag(cp, cp.x, cpY);
+            });
+
+            drawTeacherCharacter(player);
+
+            particles.forEach(pt => {
+                ctx.fillStyle = pt.color;
+                ctx.fillRect(pt.x, pt.y, pt.size, pt.size);
+            });
+
+            ctx.restore();
+        }
+
+        function drawPixelCloud(x, y, scale) {
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+            const w = 80 * scale;
+            const h = 28 * scale;
+            ctx.fillRect(x, y, w, h);
+            ctx.fillRect(x + 14 * scale, y - 14 * scale, 50 * scale, 16 * scale);
+            ctx.fillRect(x + 26 * scale, y - 22 * scale, 26 * scale, 10 * scale);
+        }
+
+        function drawPixelTree(x, y) {
+            ctx.fillStyle = '#78350f';
+            ctx.fillRect(x - 10, y - 65, 20, 65);
+            ctx.fillStyle = '#15803d';
+            ctx.fillRect(x - 42, y - 105, 84, 42);
+            ctx.fillStyle = '#16a34a';
+            ctx.fillRect(x - 32, y - 135, 64, 34);
+            ctx.fillStyle = '#22c55e';
+            ctx.fillRect(x - 18, y - 155, 36, 22);
+        }
+
+        function drawPlatform(p) {
+            if (p.type === 'ground' || p.type === 'grass_plat') {
+                ctx.fillStyle = '#92400e';
+                ctx.fillRect(p.x, p.y + 10, p.w, p.h - 10);
+                ctx.fillStyle = '#78350f';
+                for (let bx = p.x + 12; bx < p.x + p.w - 20; bx += 42) {
+                    ctx.fillRect(bx, p.y + 20, 14, 10);
+                    if (p.h > 50) ctx.fillRect(bx + 18, p.y + 45, 16, 12);
+                }
+                ctx.fillStyle = '#16a34a';
+                ctx.fillRect(p.x, p.y, p.w, 12);
+                ctx.fillStyle = '#4ade80';
+                ctx.fillRect(p.x, p.y, p.w, 5);
+                ctx.strokeStyle = '#1e293b';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(p.x, p.y, p.w, p.h);
+            } else if (p.type === 'bridge') {
+                ctx.fillStyle = '#b45309';
+                ctx.fillRect(p.x, p.y, p.w, p.h);
+                ctx.strokeStyle = '#1e293b';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(p.x, p.y, p.w, p.h);
+                ctx.fillStyle = '#78350f';
+                ctx.fillRect(p.x, p.y - 26, 10, 26);
+                ctx.fillRect(p.x + p.w - 10, p.y - 26, 10, 26);
+                ctx.beginPath();
+                ctx.moveTo(p.x + 5, p.y - 22);
+                ctx.quadraticCurveTo(p.x + p.w / 2, p.y - 4, p.x + p.w - 5, p.y - 22);
+                ctx.strokeStyle = '#fef3c7';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+            } else if (p.type === 'brick') {
+                ctx.fillStyle = '#f59e0b';
+                ctx.fillRect(p.x, p.y, p.w, p.h);
+                ctx.fillStyle = '#fde68a';
+                ctx.fillRect(p.x, p.y, p.w, 5);
+                ctx.strokeStyle = '#1e293b';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(p.x, p.y, p.w, p.h);
+                for (let sx = p.x + 32; sx < p.x + p.w; sx += 32) {
+                    ctx.beginPath();
+                    ctx.moveTo(sx, p.y);
+                    ctx.lineTo(sx, p.y + p.h);
+                    ctx.stroke();
+                }
+            }
+        }
+
+        function drawKnowledgeStar(x, y, label) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.fillStyle = 'rgba(253, 224, 71, 0.35)';
+            ctx.beginPath();
+            ctx.arc(0, 0, 18, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#facc15';
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(0, -12);
+            ctx.lineTo(11, 0);
+            ctx.lineTo(0, 12);
+            ctx.lineTo(-11, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#1e293b';
+            ctx.font = 'bold 9px "Plus Jakarta Sans"';
+            ctx.textAlign = 'center';
+            ctx.fillText(label, 0, -17);
+            ctx.restore();
+        }
+
+        function drawCheckpointFlag(cp, x, y) {
+            const isUnlocked = unlockedCheckpoints[cp.id];
+            const isNear = nearbyCheckpoint && nearbyCheckpoint.id === cp.id;
+
+            if (isUnlocked || isNear) {
+                const pulse = Math.sin(animFrame * 0.1) * 8 + 42;
+                const glow = ctx.createRadialGradient(x, y - 55, 5, x, y - 55, pulse);
+                glow.addColorStop(0, isUnlocked ? 'rgba(250, 204, 21, 0.55)' : 'rgba(56, 189, 248, 0.45)');
+                glow.addColorStop(1, 'rgba(255, 255, 255, 0)');
+                ctx.fillStyle = glow;
+                ctx.beginPath();
+                ctx.arc(x, y - 55, pulse, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            ctx.fillStyle = '#334155';
+            ctx.fillRect(x - 16, y - 12, 32, 12);
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 2.5;
+            ctx.strokeRect(x - 16, y - 12, 32, 12);
+
+            ctx.fillStyle = '#e2e8f0';
+            ctx.fillRect(x - 3, y - 115, 6, 103);
+            ctx.strokeRect(x - 3, y - 115, 6, 103);
+
+            ctx.fillStyle = isUnlocked ? '#facc15' : '#94a3b8';
+            ctx.beginPath();
+            ctx.arc(x, y - 120, 7, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            const flagY = isUnlocked ? y - 110 : y - 58;
+            const wave = Math.sin(animFrame * 0.15) * 3;
+            ctx.fillStyle = isUnlocked ? cp.color : '#64748b';
+            ctx.beginPath();
+            ctx.moveTo(x + 3, flagY);
+            ctx.lineTo(x + 54, flagY + 12 + wave);
+            ctx.lineTo(x + 3, flagY + 26);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            const boardW = 128;
+            const boardH = 44;
+            const boardX = x - boardW / 2;
+            const boardY = y - 176;
+
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.roundRect(boardX, boardY, boardW, boardH, 10);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = cp.color;
+            ctx.fillRect(boardX + 4, boardY + 4, boardW - 8, 8);
+
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 10px "Plus Jakarta Sans"';
+            ctx.textAlign = 'center';
+            ctx.fillText(`${cp.icon} ${cp.shortTitle}`, x, boardY + 26);
+
+            ctx.fillStyle = isUnlocked ? '#059669' : '#64748b';
+            ctx.font = 'bold 9px "Plus Jakarta Sans"';
+            ctx.fillText(isUnlocked ? '✓ COMPLETED' : 'TEROKAI [E]', x, boardY + 38);
+        }
+
+        function drawTeacherCharacter(p) {
+            ctx.save();
+            const centerX = p.x + p.width / 2;
+            const bottomY = p.y + p.height;
+
+            ctx.translate(centerX, bottomY);
+            if (p.facing === 'left') {
+                ctx.scale(-1, 1);
+            }
+
+            let scaleX = 1;
+            let scaleY = 1;
+            if (p.state === 'jump') {
+                scaleX = 0.92;
+                scaleY = 1.08;
+            } else if (p.state === 'land') {
+                scaleX = 1.12;
+                scaleY = 0.88;
+            }
+            ctx.scale(scaleX, scaleY);
+
+            const w = p.width;
+            const h = p.height;
+            const x = -w / 2;
+            const y = -h;
+
+            let legOffset = 0;
+            if (p.state === 'run') {
+                legOffset = Math.sin(animFrame * 0.35) * 5;
+            }
+
+            ctx.fillStyle = '#c084fc';
+            ctx.fillRect(x + 5, y + 34, 28, 13);
+            ctx.fillRect(x + 3, y + 44, 32, 7);
+
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(x + 6 + legOffset, y + 49, 11, 3);
+            ctx.fillRect(x + 22 - legOffset, y + 49, 11, 3);
+
+            ctx.fillStyle = '#c084fc';
+            ctx.fillRect(x + 7, y + 20, 24, 19);
+            ctx.fillRect(x + 3 - legOffset * 0.5, y + 22, 6, 15);
+            ctx.fillRect(x + 29 + legOffset * 0.5, y + 22, 6, 15);
+
+            ctx.fillStyle = '#f5d0fe';
+            ctx.fillRect(x + 16, y + 20, 6, 3);
+
+            ctx.fillStyle = '#fef3c7';
+            ctx.fillRect(x + 19, y + 25, 2, 2);
+            ctx.fillRect(x + 19, y + 30, 2, 2);
+
+            ctx.fillStyle = '#fde68a';
+            ctx.fillRect(x + 10, y + 8, 18, 14);
+
+            ctx.fillStyle = '#ec4899';
+            ctx.fillRect(x + 7, y + 5, 24, 7);
+            ctx.fillRect(x + 5, y + 9, 6, 17);
+            ctx.fillRect(x + 27, y + 9, 6, 17);
+
+            ctx.fillStyle = '#fde68a';
+            ctx.fillRect(x + 11, y + 10, 16, 11);
+
+            ctx.fillStyle = '#ec4899';
+            ctx.fillRect(x + 8, y + 22, 24, 7);
+            ctx.fillRect(x + 11, y + 27, 18, 5);
+
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(x + 15, y + 15, 2, 3);
+            ctx.fillRect(x + 23, y + 15, 2, 3);
+
+            ctx.fillStyle = '#be123c';
+            ctx.fillRect(x + 18, y + 19, 4, 1);
+
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(x + 2, y + 1, 34, 4);
+
+            ctx.fillStyle = '#facc15';
+            ctx.fillRect(x + 8, y + 5, 3, 6);
+
+            ctx.restore();
+        }
+
+        function gameLoop() {
+            updateGame();
+            drawGame();
+            requestAnimationFrame(gameLoop);
+        }
+
+        /* ============================================================================
+           6. KAWALAN PAPAN KEKUNCI & SENTUHAN (TOUCH)
+           ============================================================================ */
+        window.addEventListener('keydown', (e) => {
+            if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = true;
+            if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = true;
+            if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+                if (gameState === 'PLAYING') e.preventDefault();
+                keys.up = true;
+            }
+            if (e.code === 'KeyE') {
+                if (gameState === 'PLAYING' && nearbyCheckpoint) {
+                    interactWithNearbyCheckpoint();
+                } else if (gameState === 'MODAL') {
+                    closeCheckpointModal();
+                }
+            }
+            if (e.code === 'Escape') {
+                if (!document.getElementById('projectDetailModal').classList.contains('hidden')) {
+                    closeProjectDetail();
+                } else if (gameState === 'MODAL') {
+                    closeCheckpointModal();
+                } else if (gameState === 'PLAYING') {
+                    openPauseModal();
+                } else if (gameState === 'PAUSED') {
+                    resumeGame();
+                }
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;
+            if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
+            if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') keys.up = false;
+        });
+
+        function bindTouchButton(btnId, keyName) {
+            const btn = document.getElementById(btnId);
+            if (!btn) return;
+            const startHandler = (e) => {
+                e.preventDefault();
+                keys[keyName] = true;
+            };
+            const endHandler = (e) => {
+                e.preventDefault();
+                keys[keyName] = false;
+            };
+            btn.addEventListener('touchstart', startHandler, { passive: false });
+            btn.addEventListener('touchend', endHandler, { passive: false });
+            btn.addEventListener('mousedown', startHandler);
+            btn.addEventListener('mouseup', endHandler);
+            btn.addEventListener('mouseleave', endHandler);
+        }
+
+        bindTouchButton('btnLeft', 'left');
+        bindTouchButton('btnRight', 'right');
+        bindTouchButton('btnJump', 'up');
+
+        /* ============================================================================
+           7. NAVIGASI ANTARAMUKA, HUD, NOTIFIKASI & MAP
+           ============================================================================ */
+        function startAdventure() {
+            initAudio();
+            playSound('interact');
+            document.getElementById('landingScreen').classList.add('hidden');
+            document.getElementById('gameHud').classList.remove('hidden');
+            document.getElementById('touchControls').classList.remove('hidden');
+            gameState = 'PLAYING';
+            updateProgressHUD();
+        }
+
+        function openPauseModal() {
+            if (gameState !== 'PLAYING') return;
+            gameState = 'PAUSED';
+            keys.left = keys.right = keys.up = false;
+            document.getElementById('pauseModal').classList.remove('hidden');
+        }
+
+        function closePauseModal() {
+            document.getElementById('pauseModal').classList.add('hidden');
+        }
+
+        function resumeGame() {
+            closePauseModal();
+            gameState = 'PLAYING';
+        }
+
+        function restartGame() {
+            closePauseModal();
+            player.x = 120;
+            player.y = groundY - player.height;
+            player.vx = 0;
+            player.vy = 0;
+            cameraX = 0;
+            initStars();
+            gameState = 'PLAYING';
+            showToast("PERMAINAN DIMULAKAN SEMULA", "Karakter kembali ke titik permulaan.");
+        }
+
+        function exitToLanding() {
+            closePauseModal();
+            document.getElementById('gameHud').classList.add('hidden');
+            document.getElementById('touchControls').classList.add('hidden');
+            document.getElementById('interactPrompt').classList.add('hidden');
+            document.getElementById('landingScreen').classList.remove('hidden');
+            gameState = 'LANDING';
+        }
+
+        function resetAllSavedData() {
+            localStorage.removeItem(STORAGE_KEY_DATA);
+            localStorage.removeItem(STORAGE_KEY_PROGRESS);
+            portfolioData = JSON.parse(JSON.stringify(defaultPortfolioData));
+            unlockedCheckpoints = { cp1: false, cp2: false, cp3: false, cp4: false };
+            victoryShown = false;
+            updateProgressHUD();
+            restartGame();
+            showToast("DATA DISET SEMULA", "Semua progres dan suntingan telah dikembalikan ke asal.");
+        }
+
+        function updateProgressHUD() {
+            const count = Object.values(unlockedCheckpoints).filter(Boolean).length;
+            document.getElementById('progressText').textContent = `${count}/4`;
+
+            const dotsContainer = document.getElementById('progressDots');
+            const colors = ['bg-emerald-500', 'bg-sky-500', 'bg-amber-400', 'bg-purple-500'];
+            dotsContainer.innerHTML = checkpointsMeta.map((cp, idx) => {
+                const active = unlockedCheckpoints[cp.id];
+                return `<span title="${cp.title}" class="w-3 h-3 rounded-full border border-slate-700 transition-all ${active ? colors[idx] + ' scale-110' : 'bg-slate-200'}"></span>`;
+            }).join('');
+        }
+
+        function showToast(title, subtitle) {
+            const toast = document.getElementById('toastNotification');
+            document.getElementById('toastTitle').textContent = title;
+            document.getElementById('toastSubtitle').textContent = subtitle;
+            toast.classList.remove('hidden', 'toast-active');
+            void toast.offsetWidth;
+            toast.classList.add('toast-active');
+        }
+
+        /* ============================================================================
+           8. PORTFOLIO MAP MODAL
+           ============================================================================ */
+        function openMapModal() {
+            if (gameState === 'PLAYING') gameState = 'PAUSED';
+            keys.left = keys.right = keys.up = false;
+
+            const container = document.getElementById('mapCardsContainer');
+            container.innerHTML = checkpointsMeta.map(cp => {
+                const isDone = unlockedCheckpoints[cp.id];
+                return `
+                    <div class="border-3 border-slate-900 rounded-2xl p-4 ${cp.bgClass} flex flex-col justify-between shadow-sm">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-2xl">${cp.icon}</span>
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${isDone ? 'bg-emerald-600 text-white' : 'bg-white text-slate-600 border border-slate-300'}">
+                                    ${isDone ? '✓ COMPLETED' : 'BELUM DITEROKAI'}
+                                </span>
+                            </div>
+                            <h3 class="font-extrabold text-slate-900 text-base">Checkpoint ${cp.num}: ${cp.title}</h3>
+                            <p class="text-xs text-slate-600 mt-1">${cp.subtitle}</p>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 mt-4">
+                            <button onclick="fastTravelTo('${cp.id}')" class="retro-btn bg-white hover:bg-slate-100 text-slate-900 py-2 px-3 rounded-xl text-xs font-bold cursor-pointer">
+                                🏃 Pergi ke Lokasi
+                            </button>
+                            <button onclick="closeMapModal(); openCheckpointModal('${cp.id}');" class="retro-btn bg-slate-900 hover:bg-slate-800 text-white py-2 px-3 rounded-xl text-xs font-bold cursor-pointer">
+                                📖 Buka Panel
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('mapModal').classList.remove('hidden');
+        }
+
+        function closeMapModal() {
+            document.getElementById('mapModal').classList.add('hidden');
+            if (!document.getElementById('landingScreen').classList.contains('hidden')) {
+                gameState = 'LANDING';
+            } else if (document.getElementById('checkpointModal').classList.contains('hidden')) {
+                gameState = 'PLAYING';
+            }
+        }
+
+        function fastTravelTo(cpId) {
+            const cp = checkpointsMeta.find(c => c.id === cpId);
+            if (!cp) return;
+            document.getElementById('landingScreen').classList.add('hidden');
+            document.getElementById('gameHud').classList.remove('hidden');
+            document.getElementById('touchControls').classList.remove('hidden');
+            closeMapModal();
+
+            player.x = cp.x - 20;
+            player.y = groundY + cp.offsetY - player.height - 10;
+            player.vx = 0;
+            player.vy = 0;
+            gameState = 'PLAYING';
+            playSound('interact');
+        }
+
+        /* ============================================================================
+           9. PAPARAN & SUNTINGAN KANDUNGAN EMPAT CHECKPOINT PORTFOLIO
+           ============================================================================ */
+        function interactWithNearbyCheckpoint() {
+            if (!nearbyCheckpoint) return;
+            openCheckpointModal(nearbyCheckpoint.id);
+        }
+
+        function openCheckpointModal(cpId) {
+            const cp = checkpointsMeta.find(c => c.id === cpId);
+            if (!cp) return;
+
+            activeCheckpointId = cpId;
+            isEditMode = false;
+            gameState = 'MODAL';
+            keys.left = keys.right = keys.up = false;
+
+            if (!unlockedCheckpoints[cpId]) {
+                unlockedCheckpoints[cpId] = true;
+                saveProgressData();
+            }
+
+            playSound('interact');
+
+            document.getElementById('cpModalIcon').textContent = cp.icon;
+            document.getElementById('cpModalBadge').textContent = `CHECKPOINT ${cp.num}`;
+            document.getElementById('cpModalTitle').textContent = cp.title;
+            document.getElementById('editBtnLabel').textContent = 'Kemaskini Kandungan';
+
+            renderCheckpointContent();
+            document.getElementById('checkpointModal').classList.remove('hidden');
+        }
+
+        function closeCheckpointModal() {
+            document.getElementById('checkpointModal').classList.add('hidden');
+            isEditMode = false;
+            if (!document.getElementById('landingScreen').classList.contains('hidden')) {
+                gameState = 'LANDING';
+            } else {
+                gameState = 'PLAYING';
+                checkVictoryCondition();
+            }
+        }
+
+        function toggleEditMode() {
+            if (isEditMode) {
+                saveEditedContent();
+            }
+            isEditMode = !isEditMode;
+            document.getElementById('editBtnLabel').textContent = isEditMode ? '💾 Simpan Perubahan' : 'Kemaskini Kandungan';
+            renderCheckpointContent();
+        }
+
+        function renderCheckpointContent() {
+            const body = document.getElementById('cpModalBody');
+            if (isEditMode) {
+                body.innerHTML = renderEditForm(activeCheckpointId);
+                return;
+            }
+
+            if (activeCheckpointId === 'cp1') {
+                const d = portfolioData.cp1;
+                const summary = typeof d.summary === 'string'
+                    ? { origin: d.summary, earlyEducation: '', inspiration: '' }
+                    : (d.summary || { origin: '', earlyEducation: '', inspiration: '' });
+
+                body.innerHTML = `
+                    <div class="bg-white border-2 border-slate-200 rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row items-center sm:items-start gap-5 shadow-sm">
+                        <img src="${d.photoUrl}" onerror="this.src='https://placehold.co/300x300/10b981/ffffff?text=Profil+Guru'" alt="Foto Profil" class="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl object-cover border-4 border-emerald-500 shrink-0 shadow">
+                        <div class="text-center sm:text-left">
+                            <span class="inline-block px-3 py-1 bg-emerald-100 text-emerald-800 rounded-full text-xs font-bold mb-1">${d.institution}</span>
+                            <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900">${d.name}</h3>
+                            <p class="text-sm font-semibold text-emerald-700 mt-0.5">${d.role}</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-white border-2 border-slate-200 rounded-2xl p-5 shadow-sm">
+                            <h4 class="font-extrabold text-slate-900 text-sm mb-2">📍 Asal Kelahiran</h4>
+                            <p class="text-sm text-slate-600 leading-relaxed">${summary.origin || 'Belum diisi.'}</p>
+                        </div>
+                        <div class="bg-white border-2 border-slate-200 rounded-2xl p-5 shadow-sm">
+                            <h4 class="font-extrabold text-slate-900 text-sm mb-2">📚 Pendidikan Awal</h4>
+                            <p class="text-sm text-slate-600 leading-relaxed">${summary.earlyEducation || 'Belum diisi.'}</p>
+                        </div>
+                        <div class="bg-white border-2 border-slate-200 rounded-2xl p-5 shadow-sm">
+                            <h4 class="font-extrabold text-slate-900 text-sm mb-2">✨ Inspirasi</h4>
+                            <p class="text-sm text-slate-600 leading-relaxed">${summary.inspiration || 'Belum diisi.'}</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white border-2 border-slate-200 rounded-2xl p-5 shadow-sm">
+                        <h4 class="font-extrabold text-slate-900 text-base flex items-center gap-2 mb-4">
+                            <span>🎓</span> Latar Belakang Pendidikan
+                        </h4>
+                        <div class="space-y-3">
+                            ${d.education.map(edu => `
+                                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                    <div>
+                                        <div class="font-bold text-slate-900 text-sm">${edu.title}</div>
+                                        <div class="text-xs text-slate-600 mt-0.5">${edu.place}</div>
+                                    </div>
+                                    <span class="px-3 py-1 bg-emerald-100 text-emerald-800 font-bold text-xs rounded-lg self-start sm:self-center">${edu.year}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="bg-white border-2 border-slate-200 rounded-2xl p-5 shadow-sm">
+                        <h4 class="font-extrabold text-slate-900 text-base flex items-center gap-2 mb-4">
+                            <span>🏫</span> Pengalaman &amp; Penglibatan Keguruan
+                        </h4>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                            ${d.experience.map(exp => `
+                                <div class="p-4 rounded-xl bg-emerald-50/60 border border-emerald-200">
+                                    <div class="font-extrabold text-slate-900 text-sm">${exp.role}</div>
+                                    <div class="text-xs font-bold text-emerald-700 mt-0.5 mb-2">${exp.org}</div>
+                                    <p class="text-xs text-slate-600 leading-relaxed">${exp.desc}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-gradient-to-br from-emerald-600 to-teal-700 text-white rounded-2xl p-5 shadow-sm">
+                            <h4 class="font-extrabold text-base flex items-center gap-2 mb-3">
+                                <span>💬</span> Kata-kata Hikmah
+                            </h4>
+                            <blockquote class="text-sm leading-relaxed italic">"${d.quote || 'Pendidikan ialah kunci untuk membuka pintu masa depan.'}"</blockquote>
+                        </div>
+                        <div class="bg-white border-2 border-slate-200 rounded-2xl p-5 shadow-sm">
+                            <h4 class="font-extrabold text-slate-900 text-base flex items-center gap-2 mb-3">
+                                <span>🏅</span> Pencapaian &amp; Pengiktirafan
+                            </h4>
+                            <ul class="space-y-2 text-xs sm:text-sm text-slate-700">
+                                ${(d.achievements || []).map(a => `<li class="flex items-start gap-2"><span class="text-amber-500 font-bold">★</span><span>${a}</span></li>`).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                `;
+            } else if (activeCheckpointId === 'cp2') {
+                const d = portfolioData.cp2;
+                body.innerHTML = `
+                    <div class="bg-gradient-to-br from-sky-500 to-blue-600 text-white rounded-2xl p-6 shadow-md">
+                        <div class="text-xs font-extrabold uppercase tracking-wider text-sky-100 mb-2">Falsafah Pendidikan &amp; Pengajaran</div>
+                        <blockquote class="text-base sm:text-lg font-semibold leading-relaxed italic">
+                            "${d.philosophy}"
+                        </blockquote>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-white border-2 border-slate-200 rounded-2xl p-5 shadow-sm">
+                            <div class="inline-block px-2.5 py-1 bg-amber-100 text-amber-800 rounded-lg text-xs font-extrabold mb-2">🔭 VISI KEGURUAN</div>
+                            <p class="text-sm text-slate-700 leading-relaxed font-medium">${d.vision}</p>
+                        </div>
+                        <div class="bg-white border-2 border-slate-200 rounded-2xl p-5 shadow-sm">
+                            <div class="inline-block px-2.5 py-1 bg-emerald-100 text-emerald-800 rounded-lg text-xs font-extrabold mb-2">🎯 MISI PENDIDIKAN</div>
+                            <ul class="space-y-2 text-xs sm:text-sm text-slate-700">
+                                ${d.mission.map(m => `<li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">✓</span><span>${m}</span></li>`).join('')}
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="bg-white border-2 border-slate-200 rounded-2xl p-5 shadow-sm">
+                        <h4 class="font-extrabold text-slate-900 text-base flex items-center gap-2 mb-4">
+                            <span>🧭</span> Pendekatan &amp; Strategi Pengajaran
+                        </h4>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                            ${d.strategies.map(st => `
+                                <div class="p-4 rounded-xl bg-sky-50/70 border border-sky-200">
+                                    <div class="font-extrabold text-sky-950 text-sm mb-1.5">${st.title}</div>
+                                    <p class="text-xs text-slate-600 leading-relaxed">${st.desc}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-white border-2 border-slate-200 rounded-2xl p-5 shadow-sm">
+                            <h4 class="font-extrabold text-slate-900 text-sm flex items-center gap-2 mb-2">
+                                <span>⚖️</span> Nilai Profesionalisme Keguruan
+                            </h4>
+                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${d.professionalism}</p>
+                        </div>
+                        <div class="bg-white border-2 border-slate-200 rounded-2xl p-5 shadow-sm">
+                            <h4 class="font-extrabold text-slate-900 text-sm flex items-center gap-2 mb-2">
+                                <span>❤️</span> Komitmen Terhadap Perkembangan Murid
+                            </h4>
+                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${d.commitment}</p>
+                        </div>
+                    </div>
+                `;
+            } else if (activeCheckpointId === 'cp3') {
+                const projects = portfolioData.cp3.projects;
+                body.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-amber-50 border border-amber-200 rounded-2xl p-4">
+                        <p class="text-xs sm:text-sm text-amber-950 font-medium">
+                            Klik pada mana-mana kad projek di bawah untuk melihat <strong>objektif, proses penghasilan, hasil projek dan dokumentasi</strong> secara terperinci.
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        ${projects.map((proj, index) => `
+                            <div onclick="openProjectDetail(${index})" class="group bg-white border-2 border-slate-200 hover:border-amber-500 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-all cursor-pointer flex flex-col">
+                                <div class="relative h-44 overflow-hidden bg-slate-100">
+                                    <img src="${proj.thumbnail}" onerror="this.src='https://placehold.co/600x340/f59e0b/ffffff?text=Projek+Pendidikan'" alt="${proj.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                                    <span class="absolute top-3 left-3 px-3 py-1 bg-slate-900/85 text-amber-300 text-[10px] font-extrabold rounded-full">
+                                        ${proj.category}
+                                    </span>
+                                </div>
+                                <div class="p-5 flex-1 flex flex-col justify-between">
+                                    <div>
+                                        <h4 class="font-extrabold text-slate-900 text-base group-hover:text-amber-700 transition-colors">${proj.title}</h4>
+                                        <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">${proj.shortDesc}</p>
+                                    </div>
+                                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-extrabold text-amber-700">
+                                        <span>Lihat Perincian &amp; Dokumentasi</span>
+                                        <span>→</span>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            } else if (activeCheckpointId === 'cp4') {
+                const d = portfolioData.cp4;
+                body.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-white border-2 border-slate-200 rounded-2xl p-5 shadow-sm">
+                            <div class="inline-block px-2.5 py-1 bg-purple-100 text-purple-800 rounded-lg text-xs font-extrabold mb-2">📚 REFLEKSI PENGALAMAN PEMBELAJARAN</div>
+                            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${d.learningReflection}</p>
+                        </div>
+                        <div class="bg-white border-2 border-slate-200 rounded-2xl p-5 shadow-sm">
+                            <div class="inline-block px-2.5 py-1 bg-indigo-100 text-indigo-800 rounded-lg text-xs font-extrabold mb-2">🏫 REFLEKSI PENGALAMAN PRAKTIKUM</div>
+                            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${d.practicumReflection}</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-emerald-50/70 border-2 border-emerald-200 rounded-2xl p-5">
+                            <h4 class="font-extrabold text-emerald-950 text-sm flex items-center gap-2 mb-3">
+                                <span>💪</span> Kekuatan Diri (Strengths)
+                            </h4>
+                            <ul class="space-y-2 text-xs sm:text-sm text-emerald-900">
+                                ${d.strengths.map(s => `<li class="flex items-start gap-2"><span class="font-bold">✓</span><span>${s}</span></li>`).join('')}
+                            </ul>
+                        </div>
+                        <div class="bg-rose-50/70 border-2 border-rose-200 rounded-2xl p-5">
+                            <h4 class="font-extrabold text-rose-950 text-sm flex items-center gap-2 mb-3">
+                                <span>🔍</span> Ruang Penambahbaikan (Weaknesses)
+                            </h4>
+                            <ul class="space-y-2 text-xs sm:text-sm text-rose-900">
+                                ${d.weaknesses.map(w => `<li class="flex items-start gap-2"><span class="font-bold">•</span><span>${w}</span></li>`).join('')}
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="bg-white border-2 border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+                        <div>
+                            <h4 class="font-extrabold text-slate-900 text-sm flex items-center gap-2 mb-1.5">
+                                <span>⛰️</span> Cabaran Yang Dihadapi &amp; Penyelesaian
+                            </h4>
+                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${d.challenges}</p>
+                        </div>
+                        <div class="pt-4 border-t border-slate-100">
+                            <h4 class="font-extrabold text-slate-900 text-sm flex items-center gap-2 mb-1.5">
+                                <span>🚀</span> Penambahbaikan &amp; Perancangan Masa Hadapan
+                            </h4>
+                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${d.futurePlan}</p>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        /* ============================================================================
+           10. MOD SUNTINGAN (PEMILIK PORTFOLIO BOLEH KEMASKINI KANDUNGAN TERUS)
+           ============================================================================ */
+        function renderEditForm(cpId) {
+            if (cpId === 'cp1') {
+                const d = portfolioData.cp1;
+                const summary = typeof d.summary === 'string'
+                    ? { origin: d.summary, earlyEducation: '', inspiration: '' }
+                    : (d.summary || { origin: '', earlyEducation: '', inspiration: '' });
+                return `
+                    <div class="bg-amber-50 border border-amber-300 rounded-2xl p-4 text-xs text-amber-900 font-semibold">
+                        Mod Suntingan Aktif: Ubah maklumat di bawah dan klik <strong>"Simpan Perubahan"</strong>. Data akan disimpan dalam pelayar anda (Local Storage).
+                    </div>
+                    <div class="space-y-4 bg-white p-5 rounded-2xl border border-slate-200">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Penuh Bakal Guru</label>
+                            <input id="edit_cp1_name" type="text" value="${escapeHtml(d.name)}" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2 text-sm">
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Program Pengajian</label>
+                                <input id="edit_cp1_role" type="text" value="${escapeHtml(d.role)}" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Institusi (IPG / Universiti)</label>
+                                <input id="edit_cp1_inst" type="text" value="${escapeHtml(d.institution)}" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2 text-sm">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Pautan Gambar Profil (URL)</label>
+                            <input id="edit_cp1_photo" type="text" value="${escapeHtml(d.photoUrl)}" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2 text-sm">
+                        </div>
+
+                        <div class="border-t pt-4">
+                            <h4 class="font-extrabold text-slate-900 mb-3">Ringkasan Diri</h4>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Asal Kelahiran</label>
+                            <textarea id="edit_cp1_origin" rows="2" placeholder="Contoh: Saya berasal dari..." class="w-full border-2 border-slate-300 rounded-xl px-3 py-2 text-sm mb-3">${escapeHtml(summary.origin)}</textarea>
+
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Pendidikan Awal</label>
+                            <textarea id="edit_cp1_early" rows="2" placeholder="Ceritakan pendidikan awal..." class="w-full border-2 border-slate-300 rounded-xl px-3 py-2 text-sm mb-3">${escapeHtml(summary.earlyEducation)}</textarea>
+
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Inspirasi</label>
+                            <textarea id="edit_cp1_inspiration" rows="2" placeholder="Apakah yang menginspirasikan anda menjadi guru?" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2 text-sm">${escapeHtml(summary.inspiration)}</textarea>
+                        </div>
+
+                        <div class="border-t pt-4">
+                            <h4 class="font-extrabold text-slate-900 mb-3">Latar Belakang Pendidikan</h4>
+                            ${(d.education || []).map((edu, i) => `
+                                <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 mb-3 space-y-2">
+                                    <div class="text-xs font-bold text-emerald-700">Pendidikan #${i + 1}</div>
+                                    <input id="edit_cp1_edu_title_${i}" type="text" value="${escapeHtml(edu.title)}" placeholder="Nama kelayakan / pendidikan" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2 text-sm">
+                                    <input id="edit_cp1_edu_place_${i}" type="text" value="${escapeHtml(edu.place)}" placeholder="Nama sekolah / institusi" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2 text-sm">
+                                    <input id="edit_cp1_edu_year_${i}" type="text" value="${escapeHtml(edu.year)}" placeholder="Tahun" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2 text-sm">
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <div class="border-t pt-4">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Kata-kata Hikmah</label>
+                            <textarea id="edit_cp1_quote" rows="2" placeholder="Masukkan kata-kata hikmah atau prinsip hidup anda..." class="w-full border-2 border-slate-300 rounded-xl px-3 py-2 text-sm">${escapeHtml(d.quote || '')}</textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Pencapaian (Satu pencapaian setiap baris)</label>
+                            <textarea id="edit_cp1_achievements" rows="3" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2 text-sm">${escapeHtml((d.achievements || []).join('\n'))}</textarea>
+                        </div>
+                    </div>
+                `;
+            } else if (cpId === 'cp2') {
+                const d = portfolioData.cp2;
+                return `
+                    <div class="space-y-4 bg-white p-5 rounded-2xl border border-slate-200">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Falsafah Pendidikan &amp; Pengajaran</label>
+                            <textarea id="edit_cp2_phil" rows="4" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2 text-sm">${escapeHtml(d.philosophy)}</textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Visi Sebagai Guru</label>
+                            <textarea id="edit_cp2_vision" rows="2" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2 text-sm">${escapeHtml(d.vision)}</textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Misi Pendidikan (Satu misi setiap baris)</label>
+                            <textarea id="edit_cp2_mission" rows="3" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2 text-sm">${escapeHtml(d.mission.join('\n'))}</textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Nilai Profesionalisme Keguruan</label>
+                            <textarea id="edit_cp2_prof" rows="2" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2 text-sm">${escapeHtml(d.professionalism)}</textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Komitmen Terhadap Perkembangan Murid</label>
+                            <textarea id="edit_cp2_comm" rows="2" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2 text-sm">${escapeHtml(d.commitment)}</textarea>
+                        </div>
+                    </div>
+                `;
+            } else if (cpId === 'cp3') {
+                return `
+                    <div class="space-y-4">
+                        ${portfolioData.cp3.projects.map((p, i) => `
+                            <div class="bg-white p-4 rounded-2xl border border-slate-200 space-y-2.5">
+                                <div class="text-xs font-extrabold text-amber-700 uppercase">Projek #${i + 1}</div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                    <input id="edit_proj_cat_${i}" type="text" value="${escapeHtml(p.category)}" placeholder="Kategori" class="border-2 border-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold">
+                                    <input id="edit_proj_title_${i}" type="text" value="${escapeHtml(p.title)}" placeholder="Tajuk Projek" class="border-2 border-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold">
+                                </div>
+                                <textarea id="edit_proj_desc_${i}" rows="2" placeholder="Penerangan Ringkas" class="w-full border-2 border-slate-300 rounded-xl px-3 py-1.5 text-xs">${escapeHtml(p.shortDesc)}</textarea>
+                                <textarea id="edit_proj_proc_${i}" rows="2" placeholder="Proses Penghasilan" class="w-full border-2 border-slate-300 rounded-xl px-3 py-1.5 text-xs">${escapeHtml(p.process)}</textarea>
+                                <input id="edit_proj_out_${i}" type="text" value="${escapeHtml(p.outcome)}" placeholder="Hasil Projek" class="w-full border-2 border-slate-300 rounded-xl px-3 py-1.5 text-xs">
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            } else if (cpId === 'cp4') {
+                const d = portfolioData.cp4;
+                return `
+                    <div class="space-y-4 bg-white p-5 rounded-2xl border border-slate-200">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Refleksi Pengalaman Pembelajaran</label>
+                            <textarea id="edit_cp4_learn" rows="3" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2 text-sm">${escapeHtml(d.learningReflection)}</textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Refleksi Pengalaman Praktikum</label>
+                            <textarea id="edit_cp4_prac" rows="3" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2 text-sm">${escapeHtml(d.practicumReflection)}</textarea>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Kekuatan Diri (Satu setiap baris)</label>
+                                <textarea id="edit_cp4_str" rows="3" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2 text-xs">${escapeHtml(d.strengths.join('\n'))}</textarea>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Kelemahan Diri (Satu setiap baris)</label>
+                                <textarea id="edit_cp4_weak" rows="3" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2 text-xs">${escapeHtml(d.weaknesses.join('\n'))}</textarea>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Cabaran Yang Dihadapi</label>
+                            <textarea id="edit_cp4_chal" rows="2" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2 text-sm">${escapeHtml(d.challenges)}</textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Penambahbaikan &amp; Perancangan Masa Hadapan</label>
+                            <textarea id="edit_cp4_fut" rows="2" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2 text-sm">${escapeHtml(d.futurePlan)}</textarea>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function saveEditedContent() {
+            if (activeCheckpointId === 'cp1') {
+                portfolioData.cp1.name = document.getElementById('edit_cp1_name').value;
+                portfolioData.cp1.role = document.getElementById('edit_cp1_role').value;
+                portfolioData.cp1.institution = document.getElementById('edit_cp1_inst').value;
+                portfolioData.cp1.photoUrl = document.getElementById('edit_cp1_photo').value;
+                portfolioData.cp1.summary = {
+                    origin: document.getElementById('edit_cp1_origin').value,
+                    earlyEducation: document.getElementById('edit_cp1_early').value,
+                    inspiration: document.getElementById('edit_cp1_inspiration').value
+                };
+                portfolioData.cp1.quote = document.getElementById('edit_cp1_quote').value;
+                (portfolioData.cp1.education || []).forEach((edu, i) => {
+                    edu.title = document.getElementById(`edit_cp1_edu_title_${i}`).value;
+                    edu.place = document.getElementById(`edit_cp1_edu_place_${i}`).value;
+                    edu.year = document.getElementById(`edit_cp1_edu_year_${i}`).value;
+                });
+                portfolioData.cp1.achievements = document.getElementById('edit_cp1_achievements').value.split('\n').map(s => s.trim()).filter(Boolean);
+            } else if (activeCheckpointId === 'cp2') {
+                portfolioData.cp2.philosophy = document.getElementById('edit_cp2_phil').value;
+                portfolioData.cp2.vision = document.getElementById('edit_cp2_vision').value;
+                portfolioData.cp2.mission = document.getElementById('edit_cp2_mission').value.split('\n').map(s => s.trim()).filter(Boolean);
+                portfolioData.cp2.professionalism = document.getElementById('edit_cp2_prof').value;
+                portfolioData.cp2.commitment = document.getElementById('edit_cp2_comm').value;
+            } else if (activeCheckpointId === 'cp3') {
+                portfolioData.cp3.projects.forEach((p, i) => {
+                    p.category = document.getElementById(`edit_proj_cat_${i}`).value;
+                    p.title = document.getElementById(`edit_proj_title_${i}`).value;
+                    p.shortDesc = document.getElementById(`edit_proj_desc_${i}`).value;
+                    p.process = document.getElementById(`edit_proj_proc_${i}`).value;
+                    p.outcome = document.getElementById(`edit_proj_out_${i}`).value;
+                });
+            } else if (activeCheckpointId === 'cp4') {
+                portfolioData.cp4.learningReflection = document.getElementById('edit_cp4_learn').value;
+                portfolioData.cp4.practicumReflection = document.getElementById('edit_cp4_prac').value;
+                portfolioData.cp4.strengths = document.getElementById('edit_cp4_str').value.split('\n').map(s => s.trim()).filter(Boolean);
+                portfolioData.cp4.weaknesses = document.getElementById('edit_cp4_weak').value.split('\n').map(s => s.trim()).filter(Boolean);
+                portfolioData.cp4.challenges = document.getElementById('edit_cp4_chal').value;
+                portfolioData.cp4.futurePlan = document.getElementById('edit_cp4_fut').value;
+            }
+            savePortfolioData();
+            playSound('checkpoint');
+            showToast("KANDUNGAN DISIMPAN!", "Perubahan portfolio telah dikemaskini.");
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        /* ============================================================================
+           11. MODAL PERINCIAN PROJEK (CHECKPOINT 3)
+           ============================================================================ */
+        function openProjectDetail(index) {
+            const proj = portfolioData.cp3.projects[index];
+            if (!proj) return;
+            playSound('interact');
+
+            document.getElementById('projDetailCategory').textContent = proj.category;
+            document.getElementById('projDetailTitle').textContent = proj.title;
+
+            document.getElementById('projDetailBody').innerHTML = `
+                <img src="${proj.thumbnail}" onerror="this.src='https://placehold.co/600x340/f59e0b/ffffff?text=Dokumentasi+Projek'" alt="${proj.title}" class="w-full h-52 sm:h-64 object-cover rounded-2xl border-2 border-slate-200">
+                
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+                    <h4 class="font-extrabold text-slate-900 text-sm mb-1">📌 Penerangan Projek</h4>
+                    <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${proj.shortDesc}</p>
+                </div>
+
+                <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-4">
+                    <h4 class="font-extrabold text-amber-950 text-sm mb-2">🎯 Objektif Penghasilan</h4>
+                    <ul class="space-y-1.5 text-xs sm:text-sm text-amber-900">
+                        ${proj.objectives.map(obj => `<li class="flex items-start gap-2"><span class="font-bold">✓</span><span>${obj}</span></li>`).join('')}
+                    </ul>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="bg-white border border-slate-200 rounded-2xl p-4">
+                        <h4 class="font-extrabold text-slate-900 text-sm mb-1.5">⚙️ Proses Penghasilan</h4>
+                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${proj.process}</p>
+                    </div>
+                    <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4">
+                        <h4 class="font-extrabold text-emerald-950 text-sm mb-1.5">🏆 Hasil &amp; Impak Projek</h4>
+                        <p class="text-xs sm:text-sm text-emerald-900 leading-relaxed">${proj.outcome}</p>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 text-white rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-xl">📎</span>
+                        <div>
+                            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Lampiran Dokumentasi / Video</div>
+                            <div class="text-xs sm:text-sm font-bold text-amber-300">${proj.docLink}</div>
+                        </div>
+                    </div>
+                    <span class="px-3 py-1 bg-slate-800 border border-slate-700 rounded-lg text-[11px] text-slate-300">Placeholder Fail</span>
+                </div>
+            `;
+
+            document.getElementById('projectDetailModal').classList.remove('hidden');
+        }
+
+        function closeProjectDetail() {
+            document.getElementById('projectDetailModal').classList.add('hidden');
+        }
+
+        /* ============================================================================
+           12. SKRIN KEMENANGAN & KONFETI (TAMAT PENGEMBARAAN)
+           ============================================================================ */
+        function checkVictoryCondition() {
+            const allUnlocked = Object.values(unlockedCheckpoints).every(Boolean);
+            if (allUnlocked && !victoryShown) {
+                victoryShown = true;
+                setTimeout(showVictoryModal, 450);
+            }
+        }
+
+        function showVictoryModal() {
+            gameState = 'PAUSED';
+            keys.left = keys.right = keys.up = false;
+            playSound('victory');
+
+            const container = document.getElementById('confettiContainer');
+            container.innerHTML = '';
+            const colors = ['#facc15', '#34d399', '#38bdf8', '#f472b6', '#a78bfa', '#fb923c'];
+            for (let i = 0; i < 45; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece rounded-sm';
+                piece.style.left = `${Math.random() * 100}%`;
+                piece.style.width = `${6 + Math.random() * 8}px`;
+                piece.style.height = `${8 + Math.random() * 10}px`;
+                piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                piece.style.animationDuration = `${2.5 + Math.random() * 2.5}s`;
+                piece.style.animationDelay = `${Math.random() * 1.5}s`;
+                container.appendChild(piece);
+            }
+
+            document.getElementById('victoryModal').classList.remove('hidden');
+        }
+
+        function playAgainFromVictory() {
+            document.getElementById('victoryModal').classList.add('hidden');
+            unlockedCheckpoints = { cp1: false, cp2: false, cp3: false, cp4: false };
+            victoryShown = false;
+            saveProgressData();
+            restartGame();
+        }
+
+        function returnToPortfolioFromVictory() {
+            document.getElementById('victoryModal').classList.add('hidden');
+            exitToLanding();
+        }
+
+        /* ============================================================================
+           13. INISIALISASI APLIKASI SEMASA WINDOW LOAD
+           ============================================================================ */
+        window.onload = function () {
+            resizeCanvas();
+            initStars();
+            updateProgressHUD();
+            gameLoop();
+        };
+    </script>
+</body>
+</html>
